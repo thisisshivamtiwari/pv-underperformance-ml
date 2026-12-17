@@ -1,4 +1,4 @@
-"""Expected power, synthetic fault injection and three detectors on hourly PVDAQ data.
+"""Expected power, synthetic fault injection and five detectors (three planned, two added later) on hourly PVDAQ data.
 
 Test year 2022 (2107) or 2021 (9068). Faults are injected into a copy of the test-year AC power series with known
 start/end times; the expected-power models never see the injected data.
@@ -92,7 +92,8 @@ def persist(x, n=2):
     run = x.groupby((x != x.shift()).cumsum()).transform("sum")
     return x & (run >= n)
 
-def run_unit(unit):
+def run_unit(unit, no_fault=False):
+    """no_fault=True also scores every detector on the untouched test year against the same event windows (a control)."""
     TEST_YEAR = UNITS[unit]["test_year"]
     d = load(unit)
     hist, test = d[d.index.year < TEST_YEAR], d[d.index.year == TEST_YEAR]
@@ -119,17 +120,19 @@ def run_unit(unit):
     acc = {"physics_nMAE_%": float(100 * (ev.ac_kw - ev.phys).abs().mean() / ev.ac_kw.mean()),
            "ml_nMAE_%": float(100 * (ev.ac_kw - pred[ev.index]).abs().mean() / ev.ac_kw.mean())}
     qtr = ((test.index.month - 1) // 3 + 1)
-    out = []
-    for seed in SEEDS:
-        y, lab, events = inject(test, clip, seed)
-        rf = rules(Ft, y, clip, pr_ref)
+
+    def detectors(y):
         rel_res = (y - pred) / np.maximum(pred, 0.05 * clip)
         mlf = persist((Ft.poa > 50) & (rel_res < pd.Series(qtr, index=test.index).map(thr)), 2)
         mlf_mad = persist((Ft.poa > 50) & (rel_res < pd.Series(qtr, index=test.index).map(thr_mad)), 2)
         trip_or_plateau = rules(Ft, y, clip, pr_ref, use_pr=False)
-        hyb = trip_or_plateau | mlf
-        hyb_mad = trip_or_plateau | mlf_mad
-        for name, fl in (("rules", rf), ("ml_residual", mlf), ("hybrid", hyb), ("ml_residual_mad", mlf_mad), ("hybrid_mad", hyb_mad)):
+        return {"rules": rules(Ft, y, clip, pr_ref), "ml_residual": mlf, "hybrid": trip_or_plateau | mlf,
+                "ml_residual_mad": mlf_mad, "hybrid_mad": trip_or_plateau | mlf_mad}
+    base = {k: v & (Ft.poa > 50) for k, v in detectors(test.ac_kw).items()} if no_fault else {}
+    out = []
+    for seed in SEEDS:
+        y, lab, events = inject(test, clip, seed)
+        for name, fl in detectors(y).items():
             daylight = Ft.poa > 50
             fl = fl & daylight
             prec = float((lab[fl] != "none").mean()) if fl.any() else float("nan")
@@ -138,7 +141,8 @@ def run_unit(unit):
                 out.append({"unit": unit, "seed": seed, "detector": name, "type": e["type"],
                             "detected": bool((fl & e["mask"]).sum() >= 2),
                             "hour_recall": float((fl & e["mask"]).sum() / max(e["mask"].sum(), 1)),
-                            "precision": prec, "false_alarm_hours_per_month": fa_per_month})
+                            "precision": prec, "false_alarm_hours_per_month": fa_per_month,
+                            **({"detected_no_fault": bool((base[name] & e["mask"]).sum() >= 2)} if no_fault else {})})
     # RdTools year-on-year degradation with the fixed physics model as expected power
     deg = {}
     try:

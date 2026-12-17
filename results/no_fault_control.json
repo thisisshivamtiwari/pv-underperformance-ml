@@ -1,0 +1,78 @@
+{
+ "reproduces_committed_decisions": true,
+ "events_per_detector": 195,
+ "with_fault_%": {
+  "rules": {
+   "inverter_trip": 95.6,
+   "string_outage": 93.3,
+   "partial_shading": 93.3,
+   "soiling": 93.3,
+   "power_limit": 76.7
+  },
+  "ml_residual": {
+   "inverter_trip": 97.8,
+   "string_outage": 8.9,
+   "partial_shading": 48.9,
+   "soiling": 3.3,
+   "power_limit": 0.0
+  },
+  "hybrid": {
+   "inverter_trip": 97.8,
+   "string_outage": 42.2,
+   "partial_shading": 48.9,
+   "soiling": 33.3,
+   "power_limit": 76.7
+  },
+  "ml_residual_mad": {
+   "inverter_trip": 97.8,
+   "string_outage": 57.8,
+   "partial_shading": 91.1,
+   "soiling": 40.0,
+   "power_limit": 33.3
+  },
+  "hybrid_mad": {
+   "inverter_trip": 97.8,
+   "string_outage": 68.9,
+   "partial_shading": 91.1,
+   "soiling": 53.3,
+   "power_limit": 76.7
+  }
+ },
+ "no_fault_%": {
+  "rules": {
+   "inverter_trip": 15.6,
+   "string_outage": 53.3,
+   "partial_shading": 24.4,
+   "soiling": 86.7,
+   "power_limit": 10.0
+  },
+  "ml_residual": {
+   "inverter_trip": 6.7,
+   "string_outage": 2.2,
+   "partial_shading": 2.2,
+   "soiling": 0.0,
+   "power_limit": 0.0
+  },
+  "hybrid": {
+   "inverter_trip": 6.7,
+   "string_outage": 4.4,
+   "partial_shading": 2.2,
+   "soiling": 3.3,
+   "power_limit": 6.7
+  },
+  "ml_residual_mad": {
+   "inverter_trip": 11.1,
+   "string_outage": 17.8,
+   "partial_shading": 24.4,
+   "soiling": 23.3,
+   "power_limit": 0.0
+  },
+  "hybrid_mad": {
+   "inverter_trip": 11.1,
+   "string_outage": 20.0,
+   "partial_shading": 24.4,
+   "soiling": 23.3,
+   "power_limit": 6.7
+  }
+ }
+}

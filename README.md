@@ -11,6 +11,40 @@ photovoltaic systems using inverter data* (Solar Energy, 2026, doi:10.1016/j.sol
 That paper tests AC-side rules on 1,089 Australian systems. My rules are not a reimplementation
 of theirs: I only had the abstract-level description, and my rules also use irradiance.
 
+## Correction (17 Dec 2026): a missing control
+
+The event recall table below has no control, and that makes the rules look better than they are.
+I re-ran every detector on the **untouched** test year and scored it against the same event
+windows (`src/no_fault_control.py`, `results/no_fault_control.json`). No fault was added there,
+so every "catch" is an accident: a real fault, a cloudy spell, a sensor quirk. The rerun first
+reproduces all 975 committed decisions exactly.
+
+Events "caught", with the fault / with no fault added:
+
+| detector | inverter trip | string outage | partial shading | soiling | power limit |
+|---|---|---|---|---|---|
+| (a) rules | 96% / 16% | 93% / 53% | 93% / 24% | 93% / 87% | 77% / 10% |
+| (b) ML residual | 98% / 7% | 9% / 2% | 49% / 2% | 3% / 0% | 0% / 0% |
+| (c) hybrid | 98% / 7% | 42% / 4% | 49% / 2% | 33% / 3% | 77% / 7% |
+| (b′) ML residual, MAD | 98% / 11% | 58% / 18% | 91% / 24% | 40% / 23% | 33% / 0% |
+| (c′) hybrid, MAD | 98% / 11% | 69% / 20% | 91% / 24% | 53% / 23% | 77% / 7% |
+
+What this changes:
+- **Soiling:** the rules' 93% says almost nothing; they "catch" 87% of the same 30-day windows
+  with no soiling at all. A 2-flagged-hours bar over 30 days is too low for slow faults.
+- **String outages:** more than half of the rules' 93% could be accidental (53% with no fault).
+- **Trips, shading and power limits** hold up much better for the rules.
+- The planned ML residual is low on recall but its catches are rarely accidental (0–7%).
+- The detectors also run at different false-alarm rates (14.4 vs 4.5 hours a month for rules vs
+  ML), so the recall columns are not a like-for-like comparison. Comparing them at an equal
+  false-alarm rate is not done yet.
+- The hybrid leaves out the performance-ratio rule, which is the rule that catches most soft
+  faults, so it is not "rules plus ML".
+
+The original takeaway 1 read: "Simple rules were already strong on this kind of fault." That does
+not hold for soiling and only partly holds for string outages. It is corrected below; every
+original number is kept.
+
 ## Data
 
 From NREL PVDAQ (2023 Solar Data Prize datasets on OEDI), resampled to hourly
@@ -99,10 +133,11 @@ it most likely reflects drift in that site's irradiance sensor, so I don't trust
 
 What I take from this:
 
-1. **Simple rules were already strong on this kind of fault.** With irradiance available, the
-   performance-ratio rule caught 93% of string outages, shading and soiling events. That is
-   consistent with the case for rule-based detection in the Solar Energy paper, though my rules
-   are not theirs.
+1. **Rules were strong on trips, shading and power limits, but the soiling and string-outage
+   scores are mostly not real** (corrected 17 Dec, see the correction above). With irradiance
+   available, the performance-ratio rule flagged 93% of string-outage, shading and soiling
+   windows, but with no fault added it still flags 87% of soiling windows and 53% of string-outage
+   windows.
 2. **A better expected-power model did not by itself make a better detector.** LightGBM cut
    expected-power error roughly in half at 9068. But with the pre-specified 1st-percentile
    threshold, its residual flags missed almost every soft fault. The threshold, not the model,
@@ -123,6 +158,9 @@ What I take from this:
   alone, which is harder, and this pilot does not test that setting.
 - The MAD variants were added after seeing the first run.
 - Hour-level precision counts any real fault in the test year as a false alarm.
+- Event recall had no no-fault control until 17 Dec (see the correction), and the detectors are
+  not compared at an equal false-alarm rate.
+- The five seeds reuse the same test year, so the 195 events are not 195 independent tests.
 
 ## Reproduce
 
@@ -131,6 +169,7 @@ uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python pvlib rd
 .venv/bin/python src/prepare.py     # downloads about 400 MB from OEDI and keeps only the hourly files
 .venv/bin/python src/pipeline.py    # results/detections.csv, results/units.json
 .venv/bin/python src/report.py      # tables and figure
+.venv/bin/python src/no_fault_control.py   # the 17 Dec control: same detectors, no fault added
 ```
 
 ## Licence
