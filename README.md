@@ -102,6 +102,81 @@ the year it is scored on. The test year is never used to pick a threshold.
 and the sister ratio would barely move. Here soiling is injected into one inverter only, so (e) on
 soiling is optimistic. The same is partly true of shading.
 
+### Results (19 Dec run)
+
+`results/inverter_only.json`, figure `results/inverter_only.png`. Net recall = caught with the fault
+minus "caught" with no fault added. The intervals are 95% bootstrap intervals that resample unit x
+seed cells, because events in one cell share a test year.
+
+**The main finding is about the budget, not the detectors.** On all three units, the fixed rules
+(trip and flat top) already flagged more than 5 hours a month in the calibration year, before any
+threshold came in: 6.8 to 15.8 hours for the AC-only version, 7.6 to 8.9 for the irradiance version
+on two units. So the clear-day ratio part of (d) **never switched on**, and the irradiance
+performance-ratio rule switched on for only one unit (9068-inv1, threshold 0.79). On most units,
+the planned comparison is trip + flat top against trip + flat top. The calibration year is not
+clean: its real outages count as false alarms and use up the budget. A budget like this needs a year
+with known events, which is the event-log point in the Solar Energy paper's future work.
+
+Planned run, all units (with fault / no fault / **net**):
+
+| detector | inverter trip | string outage | partial shading | soiling | power limit | false-alarm h/month, test year |
+|---|---|---|---|---|---|---|
+| (a′) rules with irradiance, budgeted | 96 / 2 / **93** [87, 100] | 53 / 2 / **51** [38, 67] | 33 / 2 / **31** [11, 56] | 53 / 27 / **27** [13, 43] | 77 / 7 / **70** [53, 83] | 4.3 |
+| (d) AC power only | 98 / 0 / **98** [93, 100] | 38 / 2 / **36** [24, 47] | 9 / 0 / **9** [2, 18] | 33 / 3 / **30** [13, 50] | 77 / 7 / **70** [53, 83] | 8.6 |
+
+The sister inverter (9068-inv1 only: on inv2 even a 0.50 ratio threshold flagged more than 5 hours
+a month in 2020, so it stayed off) had net recall of 73 / 47 / 80 / 20 / 60% at 11.7 false-alarm
+hours a month. The irradiance rules on the same unit had 93 / 80 / 93 / 30 / 80% at 6.7.
+
+Predictions, as written above:
+1. Trips and power limits within 10 points without irradiance: **held** (98 vs 93, 70 vs 70), but
+   on two units the two detectors were nearly the same rules, so this is weak evidence.
+2. Soiling without a peer below 20% net: **did not hold** (30%). These catches come from the
+   flat-top rule (checked: every one), on days when soiling pulled a clipped peak under the 90%
+   line (daily peaks at 76% to 90% of the clipping level), not from a soiling test. I would not
+   rely on them.
+3. Sister inverter at least 70% on string outages and 50% on soiling: **failed** (47% and 20% on
+   inv1). Its threshold of 0.98 was too tight for the next year: 12 flagged hours a month with no
+   fault added, against 4.9 in the calibration year. That breaks the 10-hour budget line too.
+4. Morning shading at least 50% net without irradiance: **failed** (9%), because the ratio part
+   never switched on.
+
+Failure lines: without irradiance and without a peer, **partial shading fails** (9% against 31%).
+String outages (36 vs 51), soiling, trips and power limits do not cross the "less than half" line.
+Out of sample, (d) flagged 10.8 hours a month at 2107, over the 10-hour line on that unit; 8.6
+pooled.
+
+**Why the AC-only trip rule raises false alarms.** It treats "sun above 15 degrees" as daylight. On
+its zero-output hours in the test years, the pyranometer read under 50 W/m² 44% to 66% of the time:
+summer mornings and evenings when the sun is up but behind the fixed south-facing array at 2107,
+and probably stowed or backtracking trackers at 9068 (I have no tracker log to confirm that). Sun elevation is not the same as "this array should be producing".
+
+**Post-hoc 1 (added after the planned run): the budget on the ratio part only.** This shows what the
+ratio rules can do once switched on (`--posthoc`, `results/inverter_only_posthoc.json`). Net recall
+for AC-only vs irradiance: trips 91 vs 93, string outages 47 vs 53, shading 47 vs 49, soiling 33 vs
+37, power limits 70 vs 70. So without irradiance the rules come within 7 points on every fault type,
+**but at about twice the false alarms on the test year: 10.9 vs 5.7 hours a month.** The ratio
+part was calibrated at 3.2 to 4.4 hours a month but did not hold that the next year. All intervals
+overlap; with 30 to 45 events per cell, this pilot cannot separate differences of this size.
+
+**Post-hoc 2 (diagnostic): trip rule gated by the unit's own envelope** (fires only where the unit
+normally makes more than 20% of capacity; `--trip-env`). This cut 2107's test-year false alarms from
+10.8 to 3.8 hours a month, but raised them at 9068 (5.8 to 9.8 and 8.9 to 13.1), and the ratio
+part still never switched on. It is not a fix, so I stopped there rather than try more variants.
+
+What I take from this follow-up:
+1. Without irradiance, trips and power limits are as easy as before. Partial shading is the fault
+   that suffers most under a strict budget.
+2. **At an equal budget, my rules' numbers are much lower than in the first version.** With
+   irradiance, at about 4 to 6 false-alarm hours a month, net recall is 51% on string outages, 31% on
+   shading and 27% on soiling. The first version said 93% for each, at 14.4 false-alarm hours a
+   month and with no control.
+3. Detection is not the hard part; choosing the budget is. Measured on an ordinary year, the budget
+   is eaten by real events, and a threshold set on one year did not hold the next (peer 4.9 → 12
+   hours a month; AC ratio about 4 → 11). This needs labelled events or a maintenance log.
+4. A sister inverter is not automatically a clean reference. At this site the two inverters' ratio
+   moved between 2020 and 2021 by more than a tight threshold allows.
+
 ## Data
 
 From NREL PVDAQ (2023 Solar Data Prize datasets on OEDI), resampled to hourly
@@ -212,12 +287,21 @@ What I take from this:
 - Three units from two sites, in different test years (2022 and 2021), for the sensor reasons
   above.
 - My rules use irradiance. The point of the Solar Energy paper is to work from inverter data
-  alone, which is harder, and this pilot does not test that setting.
+  alone, which is harder, and this pilot does not test that setting. (The 19 Dec follow-up does,
+  with the limits below.)
 - The MAD variants were added after seeing the first run.
 - Hour-level precision counts any real fault in the test year as a false alarm.
 - Event recall had no no-fault control until 17 Dec (see the correction), and the detectors are
   not compared at an equal false-alarm rate.
 - The five seeds reuse the same test year, so the 195 events are not 195 independent tests.
+- 19 Dec follow-up:
+  - the AC-only detectors are my own simple rules, not the rules of the Solar Energy paper;
+  - they are scored on the same hours as the first version, which are the hours with a weather
+    record, so a few hours an inverter-only system would see are left out;
+  - the 5-hour budget was my choice and was not tuned;
+  - the sister-inverter check exists for one site only, and faults go into one inverter, which
+    flatters it on soiling;
+  - both post-hoc runs were added after I saw the planned result.
 
 ## Reproduce
 
@@ -227,6 +311,10 @@ uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python pvlib rd
 .venv/bin/python src/pipeline.py    # results/detections.csv, results/units.json
 .venv/bin/python src/report.py      # tables and figure
 .venv/bin/python src/no_fault_control.py   # the 17 Dec control: same detectors, no fault added
+.venv/bin/python src/inverter_only.py      # 19 Dec follow-up, planned run (a few seconds)
+.venv/bin/python src/inverter_only.py --posthoc     # post-hoc 1: budget on the ratio part only
+.venv/bin/python src/inverter_only.py --trip-env    # post-hoc 2: trip rule gated by the unit's envelope
+.venv/bin/python src/report_inverter_only.py        # results/inverter_only.png
 ```
 
 ## Licence
