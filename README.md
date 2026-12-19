@@ -45,6 +45,63 @@ The original takeaway 1 read: "Simple rules were already strong on this kind of 
 not hold for soiling and only partly holds for string outages. It is corrected below; every
 original number is kept.
 
+## Follow-up (19 Dec 2026): inverter data only, no irradiance
+
+### Plan (written before running)
+
+**Question.** The Solar Energy paper works from inverter data alone, and my first version did not:
+its performance-ratio rule needs a pyranometer. Without irradiance, how much of each fault type
+can still be caught, at the same false-alarm budget and net of accidental catches?
+
+**Setting.** The detectors read only AC power, the timestamp and the site's latitude and longitude
+(for sun position, which is computed, not measured). No POA, no temperature, no wind. The fault
+injection, the seeds, the event windows and the test years are exactly those of the first version,
+so the events are the same 195.
+
+**Detectors** (`src/inverter_only.py`):
+- **(d) AC rules, self-referenced.**
+  - trip: output at or below 2% of the clipping level with the sun above 15 degrees;
+  - flat top: the same plateau rule as before (it never used irradiance);
+  - clear-day ratio: the expected clear-day output for each hour is the 90th percentile of the
+    unit's own output at that hour, within 10 days of the same date, in the two previous years.
+    A day counts as "clear-looking" when its afternoon follows that envelope closely (correlation
+    at least 0.98, spread of the hourly ratio at most 0.08). On clear-looking days I flag the whole
+    day if the afternoon ratio is below a threshold, and the morning hours if the morning ratio
+    (relative to the afternoon) is below the same threshold. A day is only flagged if another
+    clear-looking day within 3 days is also below it (multi-day persistence, as in the paper).
+- **(e) Sister-inverter ratio** (9068 only, the one site with two inverters): the hourly ratio of
+  the tested inverter to its sister, divided by its median for that hour of day in the calibration
+  year, flagged below a threshold for 2 or more hours in a row. Faults go into the tested inverter
+  only.
+- **(f) both:** (d) or (e), 9068 only.
+- **(a′) irradiance rules at the same budget**, the reference: the first version's rules, but with
+  the performance-ratio threshold set by the budget instead of fixed at 0.85.
+
+**Threshold.** One threshold per detector, chosen on the year before the test year (no injected
+faults; any real faults stay in) as the most sensitive value that flags at most **5 daylight hours a
+month**. The envelope for that year is built from the two years before it, so nothing is fitted on
+the year it is scored on. The test year is never used to pick a threshold.
+
+**Measures.**
+- event recall with the fault, event recall with no fault added (the 17 Dec control), and their
+  difference, **net recall**;
+- false-alarm hours a month on the test year, to see whether the budget holds out of sample.
+
+**Predictions.**
+1. Trips and power limits need no irradiance: (d) keeps net recall within 10 points of (a′).
+2. Soiling without irradiance and without a peer fails: (d) net recall below 20%.
+3. The sister inverter recovers string outages and soiling: (e) net recall at least 70% and 50%.
+4. Morning shading on clear-looking days: (d) net recall at least 50%.
+
+**What counts as failure.**
+- For a fault type, the inverter-only setting fails if the best detector without a peer, (d), has
+  less than half the net recall of (a′).
+- A detector fails its budget if it flags more than 10 false-alarm hours a month on the test year.
+
+**Known bias, stated in advance.** Real soiling hits a whole site, so it would hit both inverters
+and the sister ratio would barely move. Here soiling is injected into one inverter only, so (e) on
+soiling is optimistic. The same is partly true of shading.
+
 ## Data
 
 From NREL PVDAQ (2023 Solar Data Prize datasets on OEDI), resampled to hourly
