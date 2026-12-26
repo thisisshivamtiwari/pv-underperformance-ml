@@ -177,6 +177,41 @@ What I take from this follow-up:
 4. A sister inverter is not automatically a clean reference. At this site the two inverters' ratio
    moved between 2020 and 2021 by more than a tight threshold allows.
 
+## Follow-up 2 (26 Dec 2026): a daylight gate that knows the array
+
+### Plan (written before running)
+
+**Question.** On 19 Dec the AC-only trip rule raised most of the inverter-only false alarms, because
+it counted every hour with the sun above 15 degrees as "should be producing". If instead the trip rule
+only fires when the **modelled clear-sky irradiance on the panels** is above 200 W/m² (the same level
+the irradiance version uses, computed from location, time and array geometry, with no sensor), do
+the false alarms fall, and does trip recall hold?
+
+**Geometry.** 2107: fixed, 25 degrees tilt, facing south, as in the PVDAQ metadata (Data table below).
+9068: single-axis tracker; I don't have its parameters, so I assume a horizontal north-south axis,
+±60 degrees rotation, backtracking, ground coverage ratio 0.35. Clear-sky irradiance: pvlib's Ineichen
+model with its built-in turbidity climatology, transposed to the plane of the array (isotropic sky).
+Nothing measured on site is used by the detector.
+
+**Runs.** Only the trip rule's gate changes (`--poa-gate`); everything else is as on 19 Dec:
+- (g1) the 19 Dec planned setting (5 h/month budget on the whole detector);
+- (g2) the 19 Dec post-hoc 1 setting (budget on the ratio part only), because that is the setting in
+  which the ratio part actually runs. Both are planned now.
+
+**Measures.** For the AC-only detector (d): false-alarm hours a month on the test year, pooled and per
+unit; the trip rule's own flagged hours a month on the uninjected test year; net recall per fault
+type; and whether the ratio part switches on under the budget in (g1). As a diagnostic only, the
+share of the trip rule's test-year alarms with measured irradiance under 50 W/m² (19 Dec: 44% to 66%).
+
+**Predictions.** 2107 (fixed array, known geometry) improves most. 9068 improves less, because a
+tracker that is stowed (wind, snow, maintenance) cannot be modelled.
+
+**What counts as failure.**
+1. Pooled test-year false alarms of (d) fall by less than 30% against 19 Dec (8.6 h/month in g1,
+   10.9 in g2).
+2. Trip net recall falls by more than 5 points (98% in g1, 91% in g2).
+3. False alarms rise on any unit (as the envelope gate did at 9068 on 19 Dec).
+
 ## Data
 
 From NREL PVDAQ (2023 Solar Data Prize datasets on OEDI), resampled to hourly
