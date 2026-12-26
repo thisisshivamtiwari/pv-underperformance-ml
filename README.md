@@ -212,6 +212,57 @@ tracker that is stowed (wind, snow, maintenance) cannot be modelled.
 2. Trip net recall falls by more than 5 points (98% in g1, 91% in g2).
 3. False alarms rise on any unit (as the envelope gate did at 9068 on 19 Dec).
 
+### Results (26 Dec run)
+
+`results/inverter_only_poagate.json` (g1), `results/inverter_only_posthoc_poagate.json` (g2).
+
+**Two of the three failure lines were hit.** The gate helped where I know the array's geometry and
+hurt where I assumed it. Pooled false alarms went **up**, not down.
+
+| AC-only detector (d) | false-alarm h/month, test year: pooled | 2107 | 9068-inv1 | 9068-inv2 | trip net recall |
+|---|---|---|---|---|---|
+| g1, sun above 15 degrees (19 Dec) | 8.6 | 10.8 | 5.8 | 8.9 | 98% |
+| g1, clear-sky POA above 200 W/m² | **11.4** | **7.9** | 11.6 | 14.4 | 98% |
+| g2, sun above 15 degrees (19 Dec post-hoc 1) | 10.9 | 13.2 | 8.9 | 10.5 | 91% |
+| g2, clear-sky POA above 200 W/m² | **13.6** | **10.4** | 14.5 | 15.8 | 91% |
+
+The trip rule on its own, uninjected test year (flagged hours a month; in brackets, the share with
+measured irradiance under 50 W/m², read only to diagnose):
+
+| unit | sun above 15 degrees | clear-sky POA above 200 W/m² |
+|---|---|---|
+| 2107 (fixed, geometry from metadata) | 9.6 (66%) | **6.8** (52%) |
+| 9068-inv1 (tracker, geometry assumed) | 5.3 (63%) | 11.1 (72%) |
+| 9068-inv2 (tracker, geometry assumed) | 8.9 (44%) | 14.4 (60%) |
+
+- Failure line 1 (pooled false alarms fall by less than 30%): **hit**. They rose by 33% in g1 and 25%
+  in g2.
+- Failure line 2 (trip net recall falls by more than 5 points): not hit; it did not move.
+- Failure line 3 (false alarms rise on any unit): **hit**, on both 9068 inverters.
+- In g1 the ratio part still never switched on: the fixed rules alone used 11.6 to 19.0 hours a month
+  of the 5-hour budget in the calibration year.
+- Prediction "2107 improves most, 9068 less": half right. 2107 improved (trip alarms down 30%, the
+  whole detector 10.8 to 7.9). 9068 got worse.
+
+**Why 9068 got worse** (diagnostic, after the run). The new gate removed no alarms at 9068 and added
+69 and 66 hours, every one of them with the sun between 5 and 15 degrees. An ideal tracker would face
+a low sun and see more than 200 W/m², but the site's own pyranometer read under 50 W/m² in 81% and 86%
+of those hours. So the real trackers do not behave like my assumed ones at low sun: they may start
+late, stow, or sit behind a horizon. I have no tracker log to tell which. At 2107 the gate removed 52
+alarm hours and added 18, all 18 at low sun with measured irradiance under 50 W/m².
+
+What I take from this:
+1. **Knowing the array's geometry cuts false alarms; guessing it adds them.** With the real tilt and
+   azimuth (2107), the trip rule's alarms fell by 30% with no loss of recall. With a textbook tracker
+   in place of the real one (9068), they rose by 60% and 110%.
+2. The obvious next rule is "both gates": the sun above 15 degrees **and** clear-sky POA above 200.
+   From the counts above it would keep 2107's 52 removed hours and drop all of 9068's added ones,
+   so its trip rule would flag about 5.3 h/month at 2107 and the same as before at 9068. That is
+   arithmetic from this run, not a scored result.
+3. This is the same point as on 19 Dec from another side: orientation has to come from metadata or be
+   recovered from the power data, as his group's method does, and a tracker's real schedule needs its
+   own log.
+
 ## Data
 
 From NREL PVDAQ (2023 Solar Data Prize datasets on OEDI), resampled to hourly
@@ -350,6 +401,8 @@ uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python pvlib rd
 .venv/bin/python src/inverter_only.py --posthoc     # post-hoc 1: budget on the ratio part only
 .venv/bin/python src/inverter_only.py --trip-env    # post-hoc 2: trip rule gated by the unit's envelope
 .venv/bin/python src/report_inverter_only.py        # results/inverter_only.png
+.venv/bin/python src/inverter_only.py --poa-gate             # 26 Dec follow-up 2, g1: clear-sky POA gate on the trip rule
+.venv/bin/python src/inverter_only.py --poa-gate --posthoc   # follow-up 2, g2
 ```
 
 ## Licence

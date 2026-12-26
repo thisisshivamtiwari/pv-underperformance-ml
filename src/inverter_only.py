@@ -69,7 +69,7 @@ def persistent_days(st, col, thr, window=3):
 def ac_rules(y, ctx, thr, ratio_only=False):
     """(d) trip + flat top + clear-day afternoon/morning ratio; thr=None switches the ratio part off"""
     day = ctx["elev"] > 5
-    awake = (ctx["env"] > 0.2 * ctx["clip"]) if TRIP_ENV else (ctx["elev"] > 15)
+    awake = (ctx["cs_poa"] > 200) if POA_GATE else (ctx["env"] > 0.2 * ctx["clip"]) if TRIP_ENV else (ctx["elev"] > 15)
     fl = awake & (y <= 0.02 * ctx["clip"]) | plateau(y, day, ctx["clip"])
     if ratio_only: fl = pd.Series(False, index=y.index)
     if thr is not None:
@@ -117,6 +117,26 @@ POSTHOC = "--posthoc" in sys.argv     # added after the planned run: budget appl
 # diagnostic added after the planned run: the trip rule fires only where the unit's own envelope says it normally makes
 # >20% of capacity (sun elevation alone counts hours when the sun is up but behind a fixed array, or trackers are stowed)
 TRIP_ENV = "--trip-env" in sys.argv
+# 26 Dec follow-up 2 (plan in README, written before running): the trip rule fires only where the modelled clear-sky
+# irradiance on the array is above 200 W/m2. Computed from location, time and geometry; nothing measured on site.
+POA_GATE = "--poa-gate" in sys.argv
+GEOM = {"2107": dict(kind="fixed", tilt=25, azimuth=180),                                  # PVDAQ metadata
+        "9068-inv1": dict(kind="tracker", max_angle=60, gcr=0.35), "9068-inv2": dict(kind="tracker", max_angle=60, gcr=0.35)}  # assumed
+
+def clearsky_poa(unit, idx):
+    """modelled clear-sky plane-of-array irradiance (Ineichen, isotropic sky) at the middle of each hour"""
+    cfg, g = p.UNITS[unit], GEOM[unit]
+    t = idx.tz_localize(cfg["tz"]) + pd.Timedelta(minutes=30)
+    loc = pvlib.location.Location(cfg["lat"], cfg["lon"], tz=cfg["tz"])
+    sp, cs = loc.get_solarposition(t), loc.get_clearsky(t, model="ineichen")
+    if g["kind"] == "fixed":
+        tilt, azim = g["tilt"], g["azimuth"]
+    else:
+        tr = pvlib.tracking.singleaxis(sp.apparent_zenith, sp.azimuth, axis_tilt=0, axis_azimuth=180, max_angle=g["max_angle"],
+                                       backtrack=True, gcr=g["gcr"])
+        tilt, azim = tr.surface_tilt.fillna(0), tr.surface_azimuth.fillna(180)
+    poa = pvlib.irradiance.get_total_irradiance(tilt, azim, sp.apparent_zenith, sp.azimuth, cs.dni, cs.ghi, cs.dhi, model="isotropic")
+    return pd.Series(poa.poa_global.fillna(0).values, index=idx)
 
 def run_unit(unit):
     TY = p.UNITS[unit]["test_year"]; CY = TY - 1
@@ -128,6 +148,8 @@ def run_unit(unit):
     cal = r[(r.index.year == CY) & r.ac.notna()]
     ctx_c = {"elev": cal.elev, "clip": clip, "env": envelope(r, [CY - 2, CY - 1], cal.index)}
     ctx_t = {"elev": r.elev[test.index], "clip": clip, "env": envelope(r, [TY - 2, TY - 1], test.index)}
+    if POA_GATE:
+        ctx_c["cs_poa"], ctx_t["cs_poa"] = clearsky_poa(unit, cal.index), clearsky_poa(unit, test.index)
     dets, thr, cal_rate = {}, {}, {}
     def _d(y, t, ctx=ctx_c): return ac_rules(y, ctx, t, ratio_only=POSTHOC)
     thr["ac_rules"], cal_rate["ac_rules"] = calibrate(_d, cal.ac, cal.elev > 5)
@@ -161,9 +183,16 @@ def run_unit(unit):
                             "detected": bool((fl & e["mask"]).sum() >= 2), "detected_no_fault": bool((base[name] & e["mask"]).sum() >= 2),
                             "hour_recall": float((fl & e["mask"]).sum() / max(e["mask"].sum(), 1)),
                             "false_alarm_hours_per_month": fa})
-    meta = {"unit": unit, "posthoc_ratio_part_only_budget": POSTHOC, "trip_uses_envelope": TRIP_ENV, "test_year": TY, "calibration_year": CY, "clip_kw": float(clip), "threshold": thr,
+    meta = {"unit": unit, "posthoc_ratio_part_only_budget": POSTHOC, "trip_uses_envelope": TRIP_ENV, "trip_uses_clear_sky_poa": POA_GATE, "test_year": TY, "calibration_year": CY, "clip_kw": float(clip), "threshold": thr,
             "calibration_flags_per_month": cal_rate,
             "test_year_flags_per_month_no_injection": {n: float(b.sum() / 12) for n, b in base.items()}}
+    if POA_GATE:   # trip rule alone on the uninjected test year, old gate vs new; measured POA is read here only to diagnose
+        y0, poa = test.ac_kw, d.poa[test.index]
+        for name, aw in (("sun_above_15", ctx_t["elev"] > 15), ("clear_sky_poa_200", ctx_t["cs_poa"] > 200)):
+            trip = aw & (y0 <= 0.02 * clip) & (ctx_t["elev"] > 5)
+            meta.setdefault("trip_only_test_year", {})[name] = {
+                "flags_per_month": round(float(trip.sum() / 12), 2),
+                "share_measured_poa_below_50_%": round(100 * float((poa[trip] < 50).mean()), 1) if trip.any() else None}
     return out, meta
 
 def cluster_ci(g, col, n=2000, seed=0):
@@ -178,7 +207,7 @@ if __name__ == "__main__":
     for u in p.UNITS:
         r_, m = run_unit(u); rows += r_; meta.append(m); print(json.dumps(m)); sys.stdout.flush()
     d = pd.DataFrame(rows); d["net"] = d.detected.astype(int) - d.detected_no_fault.astype(int)
-    tag = ("_posthoc" if POSTHOC else "") + ("_tripenv" if TRIP_ENV else "")
+    tag = ("_posthoc" if POSTHOC else "") + ("_tripenv" if TRIP_ENV else "") + ("_poagate" if POA_GATE else "")
     d.to_csv(f"results/inverter_only{tag}.csv", index=False)
     DETS = ["irr_rules_budget", "ac_rules", "peer_ratio", "ac_rules+peer"]
     res = {}
