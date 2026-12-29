@@ -11,6 +11,12 @@ photovoltaic systems using inverter data* (Solar Energy, 2026, doi:10.1016/j.sol
 That paper tests AC-side rules on 1,089 Australian systems. My rules are not a reimplementation
 of theirs: I only had the abstract-level description, and my rules also use irradiance.
 
+> **Follow-ups at a glance, latest first.** The original numbers further down are kept as they were.
+>
+> - *26 Dec:* a clear-sky daylight gate on the AC-only trip rule cut false alarms on the fixed array (2107) but raised them on the two trackers, where I had to assume the geometry. Pooled false alarms went up, not down, and two of the three failure lines were hit. See [Follow-up 2](#follow-up-2-26-dec-2026-a-daylight-gate-that-knows-the-array).
+> - *19 Dec:* with AC power only and thresholds set on the previous year to allow at most 5 false-alarm hours a month, the budget ran out before the soft-fault rules could switch on. At that budget, even with irradiance, my rules catch 51% of string outages and 27% of soiling, not the 93% in the first table. See [Follow-up](#follow-up-19-dec-2026-inverter-data-only-no-irradiance).
+> - *17 Dec:* a no-fault control, in the next section.
+
 ## Correction (17 Dec 2026): a missing control
 
 The event recall table below has no control, and that makes the rules look better than they are.
@@ -392,6 +398,7 @@ What I take from this:
 ## Reproduce
 
 ```bash
+brew install libomp   # macOS only: LightGBM needs it
 uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python pvlib rdtools lightgbm scikit-learn matplotlib pandas
 .venv/bin/python src/prepare.py     # downloads about 400 MB from OEDI and keeps only the hourly files
 .venv/bin/python src/pipeline.py    # results/detections.csv, results/units.json
@@ -404,6 +411,9 @@ uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python pvlib rd
 .venv/bin/python src/inverter_only.py --poa-gate             # 26 Dec follow-up 2, g1: clear-sky POA gate on the trip rule
 .venv/bin/python src/inverter_only.py --poa-gate --posthoc   # follow-up 2, g2
 ```
+
+The hourly files for the three units are in `data/`, so every step after `prepare.py` runs without the
+download. Checked from a fresh clone on 29 Dec 2026: the follow-up scripts reproduce the committed numbers.
 
 ## Licence
 
