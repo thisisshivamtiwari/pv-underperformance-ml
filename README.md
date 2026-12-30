@@ -269,6 +269,57 @@ What I take from this:
    recovered from the power data, as his group's method does, and a tracker's real schedule needs its
    own log.
 
+## Follow-up 3 (30 Dec 2026): recover the array's orientation from the power data
+
+### Plan (written before running)
+
+**Question.** On 26 Dec the clear-sky gate cut the trip rule's false alarms by 30% at 2107, where I
+used the tilt and direction from the PVDAQ metadata, and raised them at 9068, where I guessed a
+textbook tracker. Small systems often have no reliable metadata, and his group recovers tilt and
+azimuth from the power data instead. So: **if the geometry is recovered from the unit's own AC
+power, with no metadata and no sensor, does the gate keep the 2107 gain without the 9068 loss?**
+And, as a second planned run, the "both gates" rule that the 26 Dec README only worked out by
+arithmetic: the trip rule fires only when the sun is above 15 degrees **and** the clear-sky POA
+is above 200 W/m².
+
+**Recovering the geometry** (`src/orientation.py`). Only AC power, timestamps and the site location
+from the two years before the calibration year (2107: 2019-2020; 9068: 2018-2019), so neither the
+calibration year nor the test year is seen.
+- Candidates: fixed arrays with tilt 0 to 60 degrees (step 5) and azimuth 90 to 270 (step 10), and
+  horizontal north-south single-axis trackers with maximum rotation 30, 45 or 60 degrees, with or
+  without backtracking, ground coverage ratio 0.35, 0.5 or 0.7.
+- Days used: in each month, the 20% of days with the most AC energy (a proxy for clear days; no
+  weather data). Hours with the sun above 0 degrees and power under 95% of the clipping level.
+- Score: the median, over those days, of the correlation between hourly AC power and the candidate's
+  clear-sky POA (Ineichen, isotropic, as on 26 Dec). The candidate with the highest score wins.
+  Correlation includes low-sun hours, so a tracker that really starts late should pull the fit
+  toward a geometry that sees less at low sun.
+
+**Runs.**
+- (r1) the 26 Dec gate (clear-sky POA above 200) with the **recovered** geometry, g1 setting (5 h/month
+  budget on the whole detector);
+- (r2) the same, g2 setting (budget on the ratio part only);
+- (b1) "both gates" with the 26 Dec geometry (metadata at 2107, assumed tracker at 9068), g1;
+- (b2) "both gates" with the recovered geometry, g1.
+
+**Measures.** Same as 26 Dec: the trip rule's own flagged hours a month on the uninjected test year,
+per unit and pooled; the AC-only detector's (d) false-alarm hours a month on the test year; trip net
+recall. For the recovery itself: the fitted geometry at each unit, and at 2107 its distance from the
+metadata (25 degrees tilt, 180 azimuth).
+
+**Predictions.** 2107 recovers close to 25/180. 9068 recovers as a tracker, with a fit that sees less
+than my 26 Dec guess at low sun, so its added alarms mostly go away. b1 at 2107 comes out near 5.3 trip
+hours a month (the 26 Dec arithmetic) and at 9068 equal to the 19 Dec numbers.
+
+**What counts as failure.**
+1. Recovery at 2107 more than 10 degrees off in tilt or 20 degrees off in azimuth.
+2. r1: the trip rule's pooled test-year flagged hours (19 Dec, sun above 15: 7.9 h/month, the mean of
+   9.6, 5.3 and 8.9) fall by less than 15%, or rise on any unit.
+3. r1: the AC-only detector's pooled false alarms are not below the 19 Dec 8.6 h/month.
+4. Trip net recall falls by more than 5 points in any run.
+5. b1 differs from the 26 Dec arithmetic by more than 1 hour a month at any unit (that would mean I
+   misread my own counts).
+
 ## Data
 
 From NREL PVDAQ (2023 Solar Data Prize datasets on OEDI), resampled to hourly
