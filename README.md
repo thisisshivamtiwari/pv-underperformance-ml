@@ -13,7 +13,7 @@ of theirs: I only had the abstract-level description, and my rules also use irra
 
 > **Follow-ups at a glance, latest first.** The original numbers further down are kept as they were.
 >
-> - *30 Dec, correction first:* the logger timestamps follow summer time and my code read them as standard time, so from March to October every modelled sun position was an hour late. This was behind much of what I blamed on geometry on 19 and 26 Dec. With the clock fixed, AC-only false alarms fall from 8.6 to 5.3 h/month, and the array geometry is recovered from the power data alone at all three units. The planned orientation fit (old clock) failed at 2107. See [Follow-up 3](#follow-up-3-30-dec-2026-recover-the-arrays-orientation-from-the-power-data).
+> - *30 Dec, correction first:* the logger timestamps follow summer time and my code read them as standard time, so from March to October every modelled sun position was an hour late. This was behind much of what I blamed on geometry on 19 and 26 Dec. With the clock fixed, AC-only false alarms fall from 8.6 to 5.3 h/month, and the same fit then gets the fixed array within 10 degrees of its metadata and picks out the other site as a tracker, from the power data alone. The planned orientation fit (old clock) failed at 2107. See [Follow-up 3](#follow-up-3-30-dec-2026-recover-the-arrays-orientation-from-the-power-data).
 > - *26 Dec:* a clear-sky daylight gate on the AC-only trip rule cut false alarms on the fixed array (2107) but raised them on the two trackers, where I had to assume the geometry. Pooled false alarms went up, not down, and two of the three failure lines were hit. See [Follow-up 2](#follow-up-2-26-dec-2026-a-daylight-gate-that-knows-the-array).
 > - *19 Dec:* with AC power only and thresholds set on the previous year to allow at most 5 false-alarm hours a month, the budget ran out before the soft-fault rules could switch on. At that budget, even with irradiance, my rules catch 51% of string outages and 27% of soiling, not the 93% in the first table. See [Follow-up](#follow-up-19-dec-2026-inverter-data-only-no-irradiance).
 > - *17 Dec:* a no-fault control, in the next section.
@@ -371,7 +371,9 @@ absorbs a clock that is an hour off for half the year.
 With the clock read as local time (`--clock-dst`; post hoc, labelled):
 - The planned fit recovers 2107 as tilt 15, azimuth 170 (score 0.996; failure line 1 not hit, at
   10 degrees on both), and **both 9068 inverters as a ±60 degree backtracking tracker at GCR 0.35**,
-  the geometry I assumed on 26 Dec (0.987 and 0.985, against 0.84 for the best fixed array).
+  the geometry I assumed on 26 Dec (0.987 and 0.985, against 0.84 for the best fixed array). I have no
+  record of 9068's real tracker settings, so this shows the fit agrees with my assumption, not that
+  either is right.
 - Fit scores rise from 0.78 to 0.99 at 9068, so the clock, not the tracker, was most of the misfit.
 
 | clock read as local time (post hoc) | trip h/month 2107 | 9068-inv1 | 9068-inv2 | pooled | detector (d) false alarms | trip net recall |
@@ -411,8 +413,8 @@ with light and no power, which look like real outages.
 
 **What I take from it.** Before any threshold or geometry, check the clock. A fit of the power data
 against a clear-sky model found the summer-time shift with no metadata at all, and fixing it removed
-more false alarms (8.6 to 5.3 h/month) than any detector change I have tried. Orientation recovery then
-worked at all three units.
+more false alarms (8.6 to 5.3 h/month) than any detector change I have tried. After it, the orientation fit was right
+within 10 degrees at the fixed array and chose a tracker at 9068, whose true settings I don't know.
 
 ## Data
 
