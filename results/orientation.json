@@ -1,0 +1,203 @@
+{
+ "2107": {
+  "best": {
+   "kind": "fixed",
+   "tilt": 20,
+   "azimuth": 250,
+   "score": 0.9810181954695352,
+   "days": 158
+  },
+  "best_fixed": {
+   "kind": "fixed",
+   "tilt": 20,
+   "azimuth": 250,
+   "score": 0.9810181954695352,
+   "days": 158
+  },
+  "best_tracker": {
+   "kind": "tracker",
+   "max_angle": 30,
+   "backtrack": true,
+   "gcr": 0.7,
+   "score": 0.8800334402379197,
+   "days": 158
+  },
+  "top5": [
+   {
+    "kind": "fixed",
+    "tilt": 20,
+    "azimuth": 250,
+    "score": 0.9810181954695352,
+    "days": 158
+   },
+   {
+    "kind": "fixed",
+    "tilt": 20,
+    "azimuth": 260,
+    "score": 0.9802325146771547,
+    "days": 158
+   },
+   {
+    "kind": "fixed",
+    "tilt": 25,
+    "azimuth": 230,
+    "score": 0.9800825788463469,
+    "days": 158
+   },
+   {
+    "kind": "fixed",
+    "tilt": 35,
+    "azimuth": 220,
+    "score": 0.9799849729888634,
+    "days": 158
+   },
+   {
+    "kind": "fixed",
+    "tilt": 25,
+    "azimuth": 240,
+    "score": 0.979573757069021,
+    "days": 158
+   }
+  ],
+  "years": [
+   2019,
+   2020
+  ],
+  "top_days": 158,
+  "hours": 1732
+ },
+ "9068-inv1": {
+  "best": {
+   "kind": "fixed",
+   "tilt": 25,
+   "azimuth": 210,
+   "score": 0.7848436372026296,
+   "days": 140
+  },
+  "best_fixed": {
+   "kind": "fixed",
+   "tilt": 25,
+   "azimuth": 210,
+   "score": 0.7848436372026296,
+   "days": 140
+  },
+  "best_tracker": {
+   "kind": "tracker",
+   "max_angle": 30,
+   "backtrack": true,
+   "gcr": 0.5,
+   "score": 0.7782858341270691,
+   "days": 140
+  },
+  "top5": [
+   {
+    "kind": "fixed",
+    "tilt": 25,
+    "azimuth": 210,
+    "score": 0.7848436372026296,
+    "days": 140
+   },
+   {
+    "kind": "fixed",
+    "tilt": 30,
+    "azimuth": 210,
+    "score": 0.7848105056097208,
+    "days": 140
+   },
+   {
+    "kind": "fixed",
+    "tilt": 20,
+    "azimuth": 220,
+    "score": 0.7844900789385867,
+    "days": 140
+   },
+   {
+    "kind": "fixed",
+    "tilt": 35,
+    "azimuth": 200,
+    "score": 0.7844785071304754,
+    "days": 140
+   },
+   {
+    "kind": "fixed",
+    "tilt": 30,
+    "azimuth": 200,
+    "score": 0.7833846002781021,
+    "days": 140
+   }
+  ],
+  "years": [
+   2018,
+   2019
+  ],
+  "top_days": 156,
+  "hours": 1357
+ },
+ "9068-inv2": {
+  "best": {
+   "kind": "fixed",
+   "tilt": 45,
+   "azimuth": 200,
+   "score": 0.782129775941806,
+   "days": 143
+  },
+  "best_fixed": {
+   "kind": "fixed",
+   "tilt": 45,
+   "azimuth": 200,
+   "score": 0.782129775941806,
+   "days": 143
+  },
+  "best_tracker": {
+   "kind": "tracker",
+   "max_angle": 30,
+   "backtrack": false,
+   "gcr": 0.35,
+   "score": 0.7653095621514725,
+   "days": 143
+  },
+  "top5": [
+   {
+    "kind": "fixed",
+    "tilt": 45,
+    "azimuth": 200,
+    "score": 0.782129775941806,
+    "days": 143
+   },
+   {
+    "kind": "fixed",
+    "tilt": 35,
+    "azimuth": 200,
+    "score": 0.7821140722620465,
+    "days": 143
+   },
+   {
+    "kind": "fixed",
+    "tilt": 40,
+    "azimuth": 200,
+    "score": 0.7820418391670769,
+    "days": 143
+   },
+   {
+    "kind": "fixed",
+    "tilt": 30,
+    "azimuth": 200,
+    "score": 0.7818773458464285,
+    "days": 143
+   },
+   {
+    "kind": "fixed",
+    "tilt": 25,
+    "azimuth": 210,
+    "score": 0.7813567121671379,
+    "days": 143
+   }
+  ],
+  "years": [
+   2018,
+   2019
+  ],
+  "top_days": 157,
+  "hours": 1347
+ }
+}

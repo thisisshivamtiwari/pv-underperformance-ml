@@ -1,0 +1,155 @@
+{
+ "2107": {
+  "measured_poa_sensor": {
+   "best": {
+    "kind": "fixed",
+    "tilt": 30,
+    "azimuth": 240,
+    "score": 0.9836
+   },
+   "metadata_geometry_score": 0.8283
+  },
+  "ac_time_shift": {
+   "-60": {
+    "best": {
+     "kind": "fixed",
+     "tilt": 5,
+     "azimuth": 150,
+     "score": 0.9939
+    },
+    "metadata_geometry_score": 0.9907
+   },
+   "-30": {
+    "best": {
+     "kind": "fixed",
+     "tilt": 10,
+     "azimuth": 240,
+     "score": 0.9905
+    },
+    "metadata_geometry_score": 0.9604
+   },
+   "30": {
+    "best": {
+     "kind": "fixed",
+     "tilt": 60,
+     "azimuth": 210,
+     "score": 0.9663
+    },
+    "metadata_geometry_score": 0.7841
+   },
+   "60": {
+    "best": {
+     "kind": "fixed",
+     "tilt": 45,
+     "azimuth": 240,
+     "score": 0.9582
+    },
+    "metadata_geometry_score": 0.6341
+   }
+  }
+ },
+ "9068-inv1": {
+  "measured_poa_sensor": {
+   "best": {
+    "kind": "tracker",
+    "max_angle": 30,
+    "backtrack": false,
+    "gcr": 0.35,
+    "score": 0.7941
+   },
+   "metadata_geometry_score": 0.7041
+  },
+  "ac_time_shift": {
+   "-60": {
+    "best": {
+     "kind": "tracker",
+     "max_angle": 60,
+     "backtrack": true,
+     "gcr": 0.35,
+     "score": 0.9388
+    },
+    "metadata_geometry_score": 0.7721
+   },
+   "-30": {
+    "best": {
+     "kind": "tracker",
+     "max_angle": 45,
+     "backtrack": true,
+     "gcr": 0.35,
+     "score": 0.8677
+    },
+    "metadata_geometry_score": 0.7675
+   },
+   "30": {
+    "best": {
+     "kind": "fixed",
+     "tilt": 45,
+     "azimuth": 210,
+     "score": 0.7677
+    },
+    "metadata_geometry_score": 0.6603
+   },
+   "60": {
+    "best": {
+     "kind": "fixed",
+     "tilt": 55,
+     "azimuth": 220,
+     "score": 0.7831
+    },
+    "metadata_geometry_score": 0.5878
+   }
+  }
+ },
+ "9068-inv2": {
+  "measured_poa_sensor": {
+   "best": {
+    "kind": "tracker",
+    "max_angle": 30,
+    "backtrack": false,
+    "gcr": 0.35,
+    "score": 0.7767
+   },
+   "metadata_geometry_score": 0.7096
+  },
+  "ac_time_shift": {
+   "-60": {
+    "best": {
+     "kind": "tracker",
+     "max_angle": 60,
+     "backtrack": true,
+     "gcr": 0.35,
+     "score": 0.945
+    },
+    "metadata_geometry_score": 0.7857
+   },
+   "-30": {
+    "best": {
+     "kind": "tracker",
+     "max_angle": 45,
+     "backtrack": true,
+     "gcr": 0.35,
+     "score": 0.8682
+    },
+    "metadata_geometry_score": 0.762
+   },
+   "30": {
+    "best": {
+     "kind": "fixed",
+     "tilt": 40,
+     "azimuth": 220,
+     "score": 0.7585
+    },
+    "metadata_geometry_score": 0.64
+   },
+   "60": {
+    "best": {
+     "kind": "fixed",
+     "tilt": 40,
+     "azimuth": 230,
+     "score": 0.7796
+    },
+    "metadata_geometry_score": 0.5896
+   }
+  }
+ }
+}

@@ -13,12 +13,21 @@ BUDGET, GRID = 5.0, np.round(np.arange(0.50, 0.995, 0.01), 2)
 PEER = {"9068-inv1": "9068-inv2", "9068-inv2": "9068-inv1"}
 TYPES = ["inverter_trip", "string_outage", "partial_shading", "soiling", "power_limit"]
 
+CLOCK_DST = "--clock-dst" in sys.argv   # 30 Dec diagnostic (post hoc): the logger clock follows daylight saving (clock_diag.py)
+LOCAL = {"2107": "America/Los_Angeles", "9068-inv1": "America/Denver", "9068-inv2": "America/Denver"}
+
+def localize(unit, idx):
+    """hour-start labels -> true times; with --clock-dst the labels are read as local clock time (summer time in Mar-Nov)"""
+    if CLOCK_DST:
+        return idx.tz_localize(LOCAL[unit], ambiguous=False, nonexistent="shift_forward").tz_convert(p.UNITS[unit]["tz"])
+    return idx.tz_localize(p.UNITS[unit]["tz"])
+
 def raw(unit):
     """AC power and sun elevation only; no weather columns are read further down"""
     cfg = p.UNITS[unit]
     d = pd.read_csv(f"data/hourly_{unit}.csv.gz", index_col=0, parse_dates=True, usecols=["measured_on", "ac_kw"])
     d = d[~d.index.duplicated()].asfreq("1h")
-    sp = pvlib.solarposition.get_solarposition(d.index.tz_localize(cfg["tz"]) + pd.Timedelta(minutes=30), cfg["lat"], cfg["lon"])
+    sp = pvlib.solarposition.get_solarposition(localize(unit, d.index) + pd.Timedelta(minutes=30), cfg["lat"], cfg["lon"])
     return pd.DataFrame({"ac": d.ac_kw, "elev": sp.apparent_elevation.values}, index=d.index)
 
 def envelope(r, years, idx, q=0.9, half=10):
@@ -69,7 +78,7 @@ def persistent_days(st, col, thr, window=3):
 def ac_rules(y, ctx, thr, ratio_only=False):
     """(d) trip + flat top + clear-day afternoon/morning ratio; thr=None switches the ratio part off"""
     day = ctx["elev"] > 5
-    awake = (ctx["cs_poa"] > 200) if POA_GATE else (ctx["env"] > 0.2 * ctx["clip"]) if TRIP_ENV else (ctx["elev"] > 15)
+    awake = ((ctx["cs_poa"] > 200) & (ctx["elev"] > 15)) if BOTH_GATES else (ctx["cs_poa"] > 200) if POA_GATE else (ctx["env"] > 0.2 * ctx["clip"]) if TRIP_ENV else (ctx["elev"] > 15)
     fl = awake & (y <= 0.02 * ctx["clip"]) | plateau(y, day, ctx["clip"])
     if ratio_only: fl = pd.Series(False, index=y.index)
     if thr is not None:
@@ -122,18 +131,25 @@ TRIP_ENV = "--trip-env" in sys.argv
 POA_GATE = "--poa-gate" in sys.argv
 GEOM = {"2107": dict(kind="fixed", tilt=25, azimuth=180),                                  # PVDAQ metadata
         "9068-inv1": dict(kind="tracker", max_angle=60, gcr=0.35), "9068-inv2": dict(kind="tracker", max_angle=60, gcr=0.35)}  # assumed
+# 30 Dec follow-up 3 (plan in README, written before running): geometry recovered from AC power by src/orientation.py,
+# and/or "both gates" (sun above 15 degrees AND clear-sky POA above 200 W/m2)
+GEOM_RECOVERED = "--geom-recovered" in sys.argv
+BOTH_GATES = "--both-gates" in sys.argv
+POA_GATE = POA_GATE or BOTH_GATES
+if GEOM_RECOVERED:
+    GEOM = {u: v["best"] for u, v in json.load(open("results/orientation_clockfix.json" if "--clock-dst" in sys.argv else "results/orientation.json")).items()}
 
 def clearsky_poa(unit, idx):
     """modelled clear-sky plane-of-array irradiance (Ineichen, isotropic sky) at the middle of each hour"""
     cfg, g = p.UNITS[unit], GEOM[unit]
-    t = idx.tz_localize(cfg["tz"]) + pd.Timedelta(minutes=30)
+    t = localize(unit, idx) + pd.Timedelta(minutes=30)
     loc = pvlib.location.Location(cfg["lat"], cfg["lon"], tz=cfg["tz"])
     sp, cs = loc.get_solarposition(t), loc.get_clearsky(t, model="ineichen")
     if g["kind"] == "fixed":
         tilt, azim = g["tilt"], g["azimuth"]
     else:
         tr = pvlib.tracking.singleaxis(sp.apparent_zenith, sp.azimuth, axis_tilt=0, axis_azimuth=180, max_angle=g["max_angle"],
-                                       backtrack=True, gcr=g["gcr"])
+                                       backtrack=g.get("backtrack", True), gcr=g["gcr"])
         tilt, azim = tr.surface_tilt.fillna(0), tr.surface_azimuth.fillna(180)
     poa = pvlib.irradiance.get_total_irradiance(tilt, azim, sp.apparent_zenith, sp.azimuth, cs.dni, cs.ghi, cs.dhi, model="isotropic")
     return pd.Series(poa.poa_global.fillna(0).values, index=idx)
@@ -186,9 +202,12 @@ def run_unit(unit):
     meta = {"unit": unit, "posthoc_ratio_part_only_budget": POSTHOC, "trip_uses_envelope": TRIP_ENV, "trip_uses_clear_sky_poa": POA_GATE, "test_year": TY, "calibration_year": CY, "clip_kw": float(clip), "threshold": thr,
             "calibration_flags_per_month": cal_rate,
             "test_year_flags_per_month_no_injection": {n: float(b.sum() / 12) for n, b in base.items()}}
+    if BOTH_GATES or GEOM_RECOVERED or CLOCK_DST:
+        meta.update(clock_dst=CLOCK_DST, trip_uses_both_gates=BOTH_GATES, geometry=GEOM[unit], geometry_recovered=GEOM_RECOVERED)
     if POA_GATE:   # trip rule alone on the uninjected test year, old gate vs new; measured POA is read here only to diagnose
         y0, poa = test.ac_kw, d.poa[test.index]
-        for name, aw in (("sun_above_15", ctx_t["elev"] > 15), ("clear_sky_poa_200", ctx_t["cs_poa"] > 200)):
+        for name, aw in (("sun_above_15", ctx_t["elev"] > 15), ("clear_sky_poa_200", ctx_t["cs_poa"] > 200),
+                         ("both_gates", (ctx_t["cs_poa"] > 200) & (ctx_t["elev"] > 15))):
             trip = aw & (y0 <= 0.02 * clip) & (ctx_t["elev"] > 5)
             meta.setdefault("trip_only_test_year", {})[name] = {
                 "flags_per_month": round(float(trip.sum() / 12), 2),
@@ -207,7 +226,7 @@ if __name__ == "__main__":
     for u in p.UNITS:
         r_, m = run_unit(u); rows += r_; meta.append(m); print(json.dumps(m)); sys.stdout.flush()
     d = pd.DataFrame(rows); d["net"] = d.detected.astype(int) - d.detected_no_fault.astype(int)
-    tag = ("_posthoc" if POSTHOC else "") + ("_tripenv" if TRIP_ENV else "") + ("_poagate" if POA_GATE else "")
+    tag = ("_posthoc" if POSTHOC else "") + ("_tripenv" if TRIP_ENV else "") + ("_bothgates" if BOTH_GATES else "_poagate" if POA_GATE else "") + ("_recovered" if GEOM_RECOVERED else "") + ("_clockdst" if CLOCK_DST else "")
     d.to_csv(f"results/inverter_only{tag}.csv", index=False)
     DETS = ["irr_rules_budget", "ac_rules", "peer_ratio", "ac_rules+peer"]
     res = {}

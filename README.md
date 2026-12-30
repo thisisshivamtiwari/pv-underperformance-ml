@@ -13,6 +13,7 @@ of theirs: I only had the abstract-level description, and my rules also use irra
 
 > **Follow-ups at a glance, latest first.** The original numbers further down are kept as they were.
 >
+> - *30 Dec, correction first:* the logger timestamps follow summer time and my code read them as standard time, so from March to October every modelled sun position was an hour late. This was behind much of what I blamed on geometry on 19 and 26 Dec. With the clock fixed, AC-only false alarms fall from 8.6 to 5.3 h/month, and the array geometry is recovered from the power data alone at all three units. The planned orientation fit (old clock) failed at 2107. See [Follow-up 3](#follow-up-3-30-dec-2026-recover-the-arrays-orientation-from-the-power-data).
 > - *26 Dec:* a clear-sky daylight gate on the AC-only trip rule cut false alarms on the fixed array (2107) but raised them on the two trackers, where I had to assume the geometry. Pooled false alarms went up, not down, and two of the three failure lines were hit. See [Follow-up 2](#follow-up-2-26-dec-2026-a-daylight-gate-that-knows-the-array).
 > - *19 Dec:* with AC power only and thresholds set on the previous year to allow at most 5 false-alarm hours a month, the budget ran out before the soft-fault rules could switch on. At that budget, even with irradiance, my rules catch 51% of string outages and 27% of soiling, not the 93% in the first table. See [Follow-up](#follow-up-19-dec-2026-inverter-data-only-no-irradiance).
 > - *17 Dec:* a no-fault control, in the next section.
@@ -320,6 +321,99 @@ hours a month (the 26 Dec arithmetic) and at 9068 equal to the 19 Dec numbers.
 5. b1 differs from the 26 Dec arithmetic by more than 1 hour a month at any unit (that would mean I
    misread my own counts).
 
+### Results (30 Dec run)
+
+`results/orientation.json`, `results/inverter_only_poagate_recovered.json` (r1),
+`..._posthoc_poagate_recovered.json` (r2), `..._bothgates.json` (b1), `..._bothgates_recovered.json` (b2).
+
+**The planned runs.** Failure line 1 was hit. Lines 2 to 5 were not.
+
+| unit | geometry recovered from AC power (planned fit) | metadata or 26 Dec assumption |
+|---|---|---|
+| 2107 | fixed, tilt 20, azimuth **250** (score 0.981) | fixed, tilt 25, azimuth 180 |
+| 9068-inv1 | fixed, tilt 25, azimuth 210 (0.785) | tracker, ±60, backtracking, GCR 0.35 |
+| 9068-inv2 | fixed, tilt 45, azimuth 200 (0.782) | same |
+
+| trip rule alone, uninjected test year (flagged h/month) | 2107 | 9068-inv1 | 9068-inv2 | pooled |
+|---|---|---|---|---|
+| sun above 15 degrees (19 Dec) | 9.6 | 5.3 | 8.9 | 7.9 |
+| clear-sky POA above 200, 26 Dec geometry | 6.8 | 11.1 | 14.4 | 10.8 |
+| r1: clear-sky POA above 200, recovered geometry | **1.8** | 5.0 | 8.0 | **4.9** |
+| b1: both gates, 26 Dec geometry | 5.3 | 5.3 | 8.9 | 6.5 |
+| b2: both gates, recovered geometry | 1.6 | 3.8 | 6.3 | 3.9 |
+
+AC-only detector (d), pooled false alarms on the test year: 19 Dec 8.6; r1 5.6; b1 7.2; b2 4.6
+(g2 setting: 19 Dec 10.9, r2 8.1). Trip net recall 97.8% in r1, b1 and b2 and 91.1% in r2, as before.
+
+1. Recovery at 2107: **failed**. Azimuth 250 against 180, 70 degrees off.
+2. r1 pooled trip alarms down 38% and down at every unit: not hit.
+3. r1 detector false alarms 5.6, below 8.6: not hit.
+4. Trip recall: not hit.
+5. b1 against the 26 Dec arithmetic (5.3 at 2107, unchanged at 9068): matches to 0.05 h/month.
+
+So the gate "worked" with a geometry that is plainly wrong at the one site where I know the right
+answer. That made me look at why the fit preferred a south-west array, and the answer below changes
+some of what I wrote on 19 and 26 Dec.
+
+### The cause: the logger clock follows summer time (diagnostic, after the planned run)
+
+I refitted with the timestamps shifted (`src/orientation_diag.py`), and then found the best shift
+month by month against the 26 Dec geometry (`src/clock_diag.py`, figure `results/clock_shift.png`).
+
+![best shift per month](results/clock_shift.png)
+
+At all three units the best shift is 45 to 60 minutes from March or April to October and 0 from
+November to February, every year. The timestamps are local clock time with daylight saving. My code
+read them as standard time (`Etc/GMT+8` and `Etc/GMT+7`) **since the first pilot on 13 Dec**, so in
+summer every modelled sun position was an hour late. A south-west array is how a fixed-geometry fit
+absorbs a clock that is an hour off for half the year.
+
+With the clock read as local time (`--clock-dst`; post hoc, labelled):
+- The planned fit recovers 2107 as tilt 15, azimuth 170 (score 0.996; failure line 1 not hit, at
+  10 degrees on both), and **both 9068 inverters as a ±60 degree backtracking tracker at GCR 0.35**,
+  the geometry I assumed on 26 Dec (0.987 and 0.985, against 0.84 for the best fixed array).
+- Fit scores rise from 0.78 to 0.99 at 9068, so the clock, not the tracker, was most of the misfit.
+
+| clock read as local time (post hoc) | trip h/month 2107 | 9068-inv1 | 9068-inv2 | pooled | detector (d) false alarms | trip net recall |
+|---|---|---|---|---|---|---|
+| sun above 15 degrees | 3.0 | 3.8 | 7.1 | 4.6 | 5.3 | 97.8% |
+| clear-sky POA above 200 | 2.5 | 6.8 | 10.4 | 6.6 | 7.2 | 97.8% |
+| both gates | 1.8 | 3.8 | 7.1 | 4.2 | 4.8 | 97.8% |
+
+Share of the 2107 trip alarms (sun above 15 degrees) with measured irradiance under 50 W/m², read only
+to diagnose: **66% with the old clock, 2.8% with the clock fixed.** The remaining 2107 alarms are hours
+with light and no power, which look like real outages.
+
+### What this changes in the earlier follow-ups
+
+- **19 Dec, "many AC-only trip alarms were hours when the sun was up but behind the fixed array":
+  mostly wrong.** They were summer hours where my code had the sun an hour too high. With the clock
+  fixed, the plain sun-above-15 rule flags 3.0 h/month at 2107 instead of 9.6, and the detector's pooled
+  false alarms fall from 8.6 to 5.3.
+- **19 Dec, "AC-only comes close to irradiance only at about twice the false alarms" (10.9 vs 5.7 h/month,
+  post-hoc 1): overstated.** With the clock fixed, the same post-hoc setting gives 7.7 vs 5.7 h/month,
+  with AC-only net recall of 96% trips, 51% string outages, 51% shading, 30% soiling and 70% power limits,
+  against 93, 53, 49, 37 and 70 with irradiance (`results/inverter_only_posthoc_clockdst.json`).
+  In the planned (g1) setting the ratio part still never switches on.
+- **26 Dec, "knowing the geometry cut the trip false alarms by 30%": mostly the clock.** With the clock
+  fixed, the clear-sky gate takes 2107 from 3.0 to 2.5 h/month. Its 26 Dec gain came from partly
+  undoing the clock error.
+- **26 Dec, "the real trackers don't behave like my assumed ones at low sun": weaker, but it survives.**
+  With the clock fixed and the tracker geometry recovered from the data, the clear-sky gate still adds
+  low-sun alarms at 9068 (3.8 to 6.8 and 7.1 to 10.4 h/month). So low-sun behaviour at 9068 still isn't
+  modelled, but the size of the effect on 26 Dec was inflated by the clock.
+- **Partial shading in the g1 setting:** its 8.9% net recall (19 Dec) falls to 2.2% with the clock fixed.
+  Those catches were trip alarms in mis-timed hours, not real shading detection.
+- **Not re-run:** the 13 Dec pipeline (physics and LightGBM expected power, residual flags) and the
+  degradation rate also used the shifted sun position. The irradiance rules and the 17 Dec no-fault
+  control use the measured irradiance, which shares the logger's clock, so they are not affected. The
+  original tables are kept as they were.
+
+**What I take from it.** Before any threshold or geometry, check the clock. A fit of the power data
+against a clear-sky model found the summer-time shift with no metadata at all, and fixing it removed
+more false alarms (8.6 to 5.3 h/month) than any detector change I have tried. Orientation recovery then
+worked at all three units.
+
 ## Data
 
 From NREL PVDAQ (2023 Solar Data Prize datasets on OEDI), resampled to hourly
@@ -445,6 +539,10 @@ What I take from this:
   - the sister-inverter check exists for one site only, and faults go into one inverter, which
     flatters it on soiling;
   - both post-hoc runs were added after I saw the planned result.
+- 30 Dec follow-up 3: every result before it read the logger's summer-time clock as standard time
+  (see that section). The clock-fixed runs are post hoc. The orientation fit uses only the top 20% of
+  days by energy as "clear", with no weather data, and only horizontal north-south trackers as
+  candidates. I did not re-run the 13 Dec pipeline with the clock fixed.
 
 ## Reproduce
 
@@ -461,6 +559,12 @@ uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python pvlib rd
 .venv/bin/python src/report_inverter_only.py        # results/inverter_only.png
 .venv/bin/python src/inverter_only.py --poa-gate             # 26 Dec follow-up 2, g1: clear-sky POA gate on the trip rule
 .venv/bin/python src/inverter_only.py --poa-gate --posthoc   # follow-up 2, g2
+.venv/bin/python src/orientation.py                          # 30 Dec follow-up 3: geometry from AC power
+.venv/bin/python src/inverter_only.py --poa-gate --geom-recovered            # r1 (add --posthoc for r2)
+.venv/bin/python src/inverter_only.py --both-gates                           # b1 (add --geom-recovered for b2)
+.venv/bin/python src/orientation_diag.py && .venv/bin/python src/clock_diag.py && .venv/bin/python src/report_clock.py   # diagnostics
+.venv/bin/python src/orientation.py --clock-dst                              # post hoc: clock read as local time
+.venv/bin/python src/inverter_only.py --clock-dst                            # add --poa-gate, --both-gates, --geom-recovered, --posthoc
 ```
 
 The hourly files for the three units are in `data/`, so every step after `prepare.py` runs without the

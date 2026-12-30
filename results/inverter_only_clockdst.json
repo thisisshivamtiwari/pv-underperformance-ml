@@ -1,0 +1,450 @@
+{
+ "budget_hours_per_month": 5.0,
+ "results": {
+  "irr_rules_budget | all units": {
+   "inverter_trip": {
+    "with_fault_%": 95.6,
+    "no_fault_%": 2.2,
+    "net_%": 93.3,
+    "net_ci": [
+     86.7,
+     100.0
+    ],
+    "hour_recall_%": 80.5,
+    "events": 45
+   },
+   "string_outage": {
+    "with_fault_%": 53.3,
+    "no_fault_%": 2.2,
+    "net_%": 51.1,
+    "net_ci": [
+     37.8,
+     66.7
+    ],
+    "hour_recall_%": 6.3,
+    "events": 45
+   },
+   "partial_shading": {
+    "with_fault_%": 33.3,
+    "no_fault_%": 2.2,
+    "net_%": 31.1,
+    "net_ci": [
+     11.1,
+     55.6
+    ],
+    "hour_recall_%": 18.0,
+    "events": 45
+   },
+   "soiling": {
+    "with_fault_%": 53.3,
+    "no_fault_%": 26.7,
+    "net_%": 26.7,
+    "net_ci": [
+     13.3,
+     43.3
+    ],
+    "hour_recall_%": 2.3,
+    "events": 30
+   },
+   "power_limit": {
+    "with_fault_%": 76.7,
+    "no_fault_%": 6.7,
+    "net_%": 70.0,
+    "net_ci": [
+     53.3,
+     83.3
+    ],
+    "hour_recall_%": 68.2,
+    "events": 30
+   },
+   "false_alarm_hours_per_month": 4.3
+  },
+  "irr_rules_budget | 9068 only": {
+   "inverter_trip": {
+    "with_fault_%": 93.3,
+    "no_fault_%": 3.3,
+    "net_%": 90.0,
+    "net_ci": [
+     80.0,
+     100.0
+    ],
+    "hour_recall_%": 79.8,
+    "events": 30
+   },
+   "string_outage": {
+    "with_fault_%": 60.0,
+    "no_fault_%": 0.0,
+    "net_%": 60.0,
+    "net_ci": [
+     43.3,
+     76.7
+    ],
+    "hour_recall_%": 8.0,
+    "events": 30
+   },
+   "partial_shading": {
+    "with_fault_%": 50.0,
+    "no_fault_%": 3.3,
+    "net_%": 46.7,
+    "net_ci": [
+     16.7,
+     76.7
+    ],
+    "hour_recall_%": 27.0,
+    "events": 30
+   },
+   "soiling": {
+    "with_fault_%": 70.0,
+    "no_fault_%": 35.0,
+    "net_%": 35.0,
+    "net_ci": [
+     15.0,
+     55.0
+    ],
+    "hour_recall_%": 2.9,
+    "events": 20
+   },
+   "power_limit": {
+    "with_fault_%": 65.0,
+    "no_fault_%": 0.0,
+    "net_%": 65.0,
+    "net_ci": [
+     45.0,
+     85.0
+    ],
+    "hour_recall_%": 53.0,
+    "events": 20
+   },
+   "false_alarm_hours_per_month": 5.8
+  },
+  "ac_rules | all units": {
+   "inverter_trip": {
+    "with_fault_%": 97.8,
+    "no_fault_%": 0.0,
+    "net_%": 97.8,
+    "net_ci": [
+     93.3,
+     100.0
+    ],
+    "hour_recall_%": 78.3,
+    "events": 45
+   },
+   "string_outage": {
+    "with_fault_%": 37.8,
+    "no_fault_%": 2.2,
+    "net_%": 35.6,
+    "net_ci": [
+     24.4,
+     46.7
+    ],
+    "hour_recall_%": 3.4,
+    "events": 45
+   },
+   "partial_shading": {
+    "with_fault_%": 2.2,
+    "no_fault_%": 0.0,
+    "net_%": 2.2,
+    "net_ci": [
+     0.0,
+     6.7
+    ],
+    "hour_recall_%": 0.9,
+    "events": 45
+   },
+   "soiling": {
+    "with_fault_%": 33.3,
+    "no_fault_%": 3.3,
+    "net_%": 30.0,
+    "net_ci": [
+     13.3,
+     50.0
+    ],
+    "hour_recall_%": 1.4,
+    "events": 30
+   },
+   "power_limit": {
+    "with_fault_%": 76.7,
+    "no_fault_%": 6.7,
+    "net_%": 70.0,
+    "net_ci": [
+     53.3,
+     83.3
+    ],
+    "hour_recall_%": 68.1,
+    "events": 30
+   },
+   "false_alarm_hours_per_month": 5.3
+  },
+  "ac_rules | 9068 only": {
+   "inverter_trip": {
+    "with_fault_%": 96.7,
+    "no_fault_%": 0.0,
+    "net_%": 96.7,
+    "net_ci": [
+     90.0,
+     100.0
+    ],
+    "hour_recall_%": 74.8,
+    "events": 30
+   },
+   "string_outage": {
+    "with_fault_%": 36.7,
+    "no_fault_%": 0.0,
+    "net_%": 36.7,
+    "net_ci": [
+     20.0,
+     53.3
+    ],
+    "hour_recall_%": 3.6,
+    "events": 30
+   },
+   "partial_shading": {
+    "with_fault_%": 0.0,
+    "no_fault_%": 0.0,
+    "net_%": 0.0,
+    "net_ci": [
+     0.0,
+     0.0
+    ],
+    "hour_recall_%": 0.4,
+    "events": 30
+   },
+   "soiling": {
+    "with_fault_%": 40.0,
+    "no_fault_%": 0.0,
+    "net_%": 40.0,
+    "net_ci": [
+     15.0,
+     60.0
+    ],
+    "hour_recall_%": 1.6,
+    "events": 20
+   },
+   "power_limit": {
+    "with_fault_%": 65.0,
+    "no_fault_%": 0.0,
+    "net_%": 65.0,
+    "net_ci": [
+     45.0,
+     85.0
+    ],
+    "hour_recall_%": 52.7,
+    "events": 20
+   },
+   "false_alarm_hours_per_month": 5.8
+  },
+  "peer_ratio | 9068 only": {
+   "inverter_trip": {
+    "with_fault_%": 50.0,
+    "no_fault_%": 16.7,
+    "net_%": 33.3,
+    "net_ci": [
+     10.0,
+     56.7
+    ],
+    "hour_recall_%": 38.0,
+    "events": 30
+   },
+   "string_outage": {
+    "with_fault_%": 50.0,
+    "no_fault_%": 26.7,
+    "net_%": 23.3,
+    "net_ci": [
+     3.3,
+     46.7
+    ],
+    "hour_recall_%": 39.3,
+    "events": 30
+   },
+   "partial_shading": {
+    "with_fault_%": 43.3,
+    "no_fault_%": 6.7,
+    "net_%": 36.7,
+    "net_ci": [
+     13.3,
+     63.3
+    ],
+    "hour_recall_%": 28.4,
+    "events": 30
+   },
+   "soiling": {
+    "with_fault_%": 50.0,
+    "no_fault_%": 40.0,
+    "net_%": 10.0,
+    "net_ci": [
+     0.0,
+     25.0
+    ],
+    "hour_recall_%": 34.9,
+    "events": 20
+   },
+   "power_limit": {
+    "with_fault_%": 40.0,
+    "no_fault_%": 10.0,
+    "net_%": 30.0,
+    "net_ci": [
+     5.0,
+     55.0
+    ],
+    "hour_recall_%": 36.7,
+    "events": 20
+   },
+   "false_alarm_hours_per_month": 6.2
+  },
+  "ac_rules+peer | 9068 only": {
+   "inverter_trip": {
+    "with_fault_%": 96.7,
+    "no_fault_%": 16.7,
+    "net_%": 80.0,
+    "net_ci": [
+     66.7,
+     93.3
+    ],
+    "hour_recall_%": 74.8,
+    "events": 30
+   },
+   "string_outage": {
+    "with_fault_%": 70.0,
+    "no_fault_%": 26.7,
+    "net_%": 43.3,
+    "net_ci": [
+     26.7,
+     63.3
+    ],
+    "hour_recall_%": 41.0,
+    "events": 30
+   },
+   "partial_shading": {
+    "with_fault_%": 43.3,
+    "no_fault_%": 6.7,
+    "net_%": 36.7,
+    "net_ci": [
+     13.3,
+     63.3
+    ],
+    "hour_recall_%": 28.8,
+    "events": 30
+   },
+   "soiling": {
+    "with_fault_%": 70.0,
+    "no_fault_%": 40.0,
+    "net_%": 30.0,
+    "net_ci": [
+     10.0,
+     50.0
+    ],
+    "hour_recall_%": 35.7,
+    "events": 20
+   },
+   "power_limit": {
+    "with_fault_%": 65.0,
+    "no_fault_%": 10.0,
+    "net_%": 55.0,
+    "net_ci": [
+     35.0,
+     75.0
+    ],
+    "hour_recall_%": 57.0,
+    "events": 20
+   },
+   "false_alarm_hours_per_month": 11.4
+  }
+ },
+ "units": [
+  {
+   "unit": "2107",
+   "posthoc_ratio_part_only_budget": false,
+   "trip_uses_envelope": false,
+   "trip_uses_clear_sky_poa": false,
+   "test_year": 2022,
+   "calibration_year": 2021,
+   "clip_kw": 690.0127999999997,
+   "threshold": {
+    "ac_rules": null,
+    "irr_rules_budget": null
+   },
+   "calibration_flags_per_month": {
+    "ac_rules": 8.134104683195593,
+    "irr_rules_budget": 7.630964187327825
+   },
+   "test_year_flags_per_month_no_injection": {
+    "ac_rules": 4.166666666666667,
+    "irr_rules_budget": 1.3333333333333333
+   },
+   "clock_dst": true,
+   "trip_uses_both_gates": false,
+   "geometry": {
+    "kind": "fixed",
+    "tilt": 25,
+    "azimuth": 180
+   },
+   "geometry_recovered": false
+  },
+  {
+   "unit": "9068-inv1",
+   "posthoc_ratio_part_only_budget": false,
+   "trip_uses_envelope": false,
+   "trip_uses_clear_sky_poa": false,
+   "test_year": 2021,
+   "calibration_year": 2020,
+   "clip_kw": 1850.22759,
+   "threshold": {
+    "ac_rules": null,
+    "peer_ratio": 0.98,
+    "irr_rules_budget": 0.79
+   },
+   "calibration_flags_per_month": {
+    "ac_rules": 4.491147540983607,
+    "peer_ratio": 4.740655737704918,
+    "irr_rules_budget": 4.974958448753463
+   },
+   "test_year_flags_per_month_no_injection": {
+    "ac_rules": 4.333333333333333,
+    "peer_ratio": 13.5,
+    "ac_rules+peer": 16.583333333333332,
+    "irr_rules_budget": 5.666666666666667
+   },
+   "clock_dst": true,
+   "trip_uses_both_gates": false,
+   "geometry": {
+    "kind": "tracker",
+    "max_angle": 60,
+    "gcr": 0.35
+   },
+   "geometry_recovered": false
+  },
+  {
+   "unit": "9068-inv2",
+   "posthoc_ratio_part_only_budget": false,
+   "trip_uses_envelope": false,
+   "trip_uses_clear_sky_poa": false,
+   "test_year": 2021,
+   "calibration_year": 2020,
+   "clip_kw": 1843.833,
+   "threshold": {
+    "ac_rules": null,
+    "peer_ratio": null,
+    "irr_rules_budget": null
+   },
+   "calibration_flags_per_month": {
+    "ac_rules": 11.214736842105264,
+    "peer_ratio": 0.0,
+    "irr_rules_budget": 8.938060941828256
+   },
+   "test_year_flags_per_month_no_injection": {
+    "ac_rules": 7.083333333333333,
+    "peer_ratio": 0.0,
+    "ac_rules+peer": 7.083333333333333,
+    "irr_rules_budget": 4.833333333333333
+   },
+   "clock_dst": true,
+   "trip_uses_both_gates": false,
+   "geometry": {
+    "kind": "tracker",
+    "max_angle": 60,
+    "gcr": 0.35
+   },
+   "geometry_recovered": false
+  }
+ ]
+}

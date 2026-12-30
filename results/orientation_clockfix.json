@@ -1,0 +1,215 @@
+{
+ "2107": {
+  "best": {
+   "kind": "fixed",
+   "tilt": 15,
+   "azimuth": 170,
+   "score": 0.9961714858110442,
+   "days": 158
+  },
+  "best_fixed": {
+   "kind": "fixed",
+   "tilt": 15,
+   "azimuth": 170,
+   "score": 0.9961714858110442,
+   "days": 158
+  },
+  "best_tracker": {
+   "kind": "tracker",
+   "max_angle": 30,
+   "backtrack": true,
+   "gcr": 0.7,
+   "score": 0.9821253229286606,
+   "days": 158
+  },
+  "top5": [
+   {
+    "kind": "fixed",
+    "tilt": 15,
+    "azimuth": 170,
+    "score": 0.9961714858110442,
+    "days": 158
+   },
+   {
+    "kind": "fixed",
+    "tilt": 20,
+    "azimuth": 170,
+    "score": 0.996133010823205,
+    "days": 158
+   },
+   {
+    "kind": "fixed",
+    "tilt": 10,
+    "azimuth": 160,
+    "score": 0.9959636792053075,
+    "days": 158
+   },
+   {
+    "kind": "fixed",
+    "tilt": 10,
+    "azimuth": 170,
+    "score": 0.9956778267645157,
+    "days": 158
+   },
+   {
+    "kind": "fixed",
+    "tilt": 5,
+    "azimuth": 140,
+    "score": 0.9955853532000534,
+    "days": 158
+   }
+  ],
+  "years": [
+   2019,
+   2020
+  ],
+  "top_days": 158,
+  "hours": 1732
+ },
+ "9068-inv1": {
+  "best": {
+   "kind": "tracker",
+   "max_angle": 60,
+   "backtrack": true,
+   "gcr": 0.35,
+   "score": 0.9866295963678784,
+   "days": 140
+  },
+  "best_fixed": {
+   "kind": "fixed",
+   "tilt": 60,
+   "azimuth": 180,
+   "score": 0.8392536785977593,
+   "days": 140
+  },
+  "best_tracker": {
+   "kind": "tracker",
+   "max_angle": 60,
+   "backtrack": true,
+   "gcr": 0.35,
+   "score": 0.9866295963678784,
+   "days": 140
+  },
+  "top5": [
+   {
+    "kind": "tracker",
+    "max_angle": 60,
+    "backtrack": true,
+    "gcr": 0.35,
+    "score": 0.9866295963678784,
+    "days": 140
+   },
+   {
+    "kind": "tracker",
+    "max_angle": 45,
+    "backtrack": true,
+    "gcr": 0.35,
+    "score": 0.985065131271351,
+    "days": 140
+   },
+   {
+    "kind": "tracker",
+    "max_angle": 45,
+    "backtrack": false,
+    "gcr": 0.35,
+    "score": 0.9771640740709534,
+    "days": 140
+   },
+   {
+    "kind": "tracker",
+    "max_angle": 60,
+    "backtrack": false,
+    "gcr": 0.35,
+    "score": 0.9746898363036369,
+    "days": 140
+   },
+   {
+    "kind": "tracker",
+    "max_angle": 30,
+    "backtrack": true,
+    "gcr": 0.35,
+    "score": 0.966007276287116,
+    "days": 140
+   }
+  ],
+  "years": [
+   2018,
+   2019
+  ],
+  "top_days": 156,
+  "hours": 1357
+ },
+ "9068-inv2": {
+  "best": {
+   "kind": "tracker",
+   "max_angle": 60,
+   "backtrack": true,
+   "gcr": 0.35,
+   "score": 0.9852050331906598,
+   "days": 143
+  },
+  "best_fixed": {
+   "kind": "fixed",
+   "tilt": 50,
+   "azimuth": 180,
+   "score": 0.8394964151085811,
+   "days": 143
+  },
+  "best_tracker": {
+   "kind": "tracker",
+   "max_angle": 60,
+   "backtrack": true,
+   "gcr": 0.35,
+   "score": 0.9852050331906598,
+   "days": 143
+  },
+  "top5": [
+   {
+    "kind": "tracker",
+    "max_angle": 60,
+    "backtrack": true,
+    "gcr": 0.35,
+    "score": 0.9852050331906598,
+    "days": 143
+   },
+   {
+    "kind": "tracker",
+    "max_angle": 45,
+    "backtrack": true,
+    "gcr": 0.35,
+    "score": 0.9834224913992822,
+    "days": 143
+   },
+   {
+    "kind": "tracker",
+    "max_angle": 45,
+    "backtrack": false,
+    "gcr": 0.35,
+    "score": 0.978082802351591,
+    "days": 143
+   },
+   {
+    "kind": "tracker",
+    "max_angle": 60,
+    "backtrack": false,
+    "gcr": 0.35,
+    "score": 0.9764046861114597,
+    "days": 143
+   },
+   {
+    "kind": "tracker",
+    "max_angle": 30,
+    "backtrack": true,
+    "gcr": 0.35,
+    "score": 0.9671471232607886,
+    "days": 143
+   }
+  ],
+  "years": [
+   2018,
+   2019
+  ],
+  "top_days": 157,
+  "hours": 1347
+ }
+}
